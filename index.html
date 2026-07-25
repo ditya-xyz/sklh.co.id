@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Kelas - Atur Sendiri</title>
+  <!-- Google Fonts & Font Awesome Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    /* ==========================================
+       GLOBAL STYLES & THEME (PROFESIONAL BIRU)
+       ========================================== */
+    :root {
+      --primary: #2563eb; /* Biru Profesional */
+      --primary-hover: #1d4ed8;
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #ef4444;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+    body { background-color: var(--bg-main); color: var(--text-main); }
+    
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    
+    /* Header */
+    header { text-align: center; padding: 60px 20px 40px; background: var(--bg-card); border-bottom: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 40px; }
+    header h1 { font-size: 2.8rem; font-weight: 800; color: var(--primary); margin-bottom: 10px; }
+    header p { color: var(--text-muted); font-size: 1.1rem; }
+
+    /* Bagian/Section */
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 2px solid var(--border); }
+    .section-title { font-size: 1.5rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+    .section-title i { color: var(--primary); }
+    
+    /* Tombol */
+    .btn { padding: 10px 20px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger { background: var(--danger); color: white; padding: 8px 12px; font-size: 0.8rem; }
+    .btn-danger:hover { background: #dc2626; }
+    .btn-wa { background: #25D366; color: white; text-decoration: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem; }
+
+    /* --- JADWAL PELAJARAN --- */
+    .schedule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+    .day-card { background: var(--bg-card); border-radius: 12px; padding: 15px; border: 1px solid var(--border); box-shadow: var(--shadow); }
+    .day-title { background: var(--primary); color: white; padding: 8px; border-radius: 6px; font-weight: 800; text-align: center; margin-bottom: 15px; }
+    .day-card ul { list-style: none; }
+    .day-card li { padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 0.9rem; color: var(--text-muted); }
+    .day-card li:last-child { border: none; }
+
+    /* --- GURU & SISWA GRID --- */
+    .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+    
+    .card { background: var(--bg-card); border-radius: 12px; padding: 20px; text-align: center; border: 1px solid var(--border); box-shadow: var(--shadow); position: relative; }
+    .card .delete-btn { position: absolute; top: 10px; right: 10px; }
+    
+    /* Guru */
+    .teacher-icon { font-size: 3rem; color: var(--primary); margin-bottom: 15px; }
+    .teacher-name { font-size: 1.1rem; font-weight: 700; margin-bottom: 5px; }
+    .teacher-mapel { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px; }
+
+    /* Siswa */
+    .student-img { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 10px; margin-bottom: 15px; background: #e2e8f0; }
+    .student-number { font-size: 0.8rem; font-weight: 800; color: var(--primary); margin-bottom: 5px; }
+    .student-name { font-size: 1rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Empty State */
+    .empty-state { grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--text-muted); background: var(--bg-card); border-radius: 12px; border: 1px dashed var(--border); }
+
+    /* ==========================================
+       MODAL (POPUP FORM)
+       ========================================== */
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: center; z-index: 1000; }
+    .modal { background: var(--bg-card); width: 90%; max-width: 500px; padding: 25px; border-radius: 16px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); max-height: 90vh; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 1.25rem; font-weight: 800; }
+    .close-modal { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted); }
+    
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; font-size: 0.9rem; font-weight: 600; margin-bottom: 5px; }
+    .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; outline: none; transition: border 0.3s; }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--primary); }
+    .form-group textarea { height: 100px; resize: vertical; }
+    .modal-footer { text-align: right; margin-top: 20px; }
+    
+    .help-text { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; display: block; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Portal Kelasku</h1>
+    <p>Dashboard Kelas Dinamis - Atur Jadwal, Guru, dan Siswa Secara Mandiri</p>
+  </header>
+
+  <div class="container">
+    
+    <!-- JADWAL PELAJARAN -->
+    <section style="margin-bottom: 50px;">
+      <div class="section-header">
+        <div class="section-title"><i class="fa-solid fa-calendar-days"></i> Jadwal Pelajaran</div>
+        <button class="btn btn-primary" onclick="openJadwalModal()"><i class="fa-solid fa-pen-to-square"></i> Edit Jadwal</button>
+      </div>
+      <div class="schedule-grid" id="jadwalContainer">
+        <!-- Jadwal akan di-render dari JavaScript -->
+      </div>
+    </section>
+
+    <!-- DATA GURU MAPEL -->
+    <section style="margin-bottom: 50px;">
+      <div class="section-header">
+        <div class="section-title"><i class="fa-solid fa-chalkboard-user"></i> Guru Mata Pelajaran</div>
+        <button class="btn btn-primary" onclick="openGuruModal()"><i class="fa-solid fa-plus"></i> Tambah Guru</button>
+      </div>
+      <div class="grid-container" id="guruContainer">
+        <!-- Guru akan di-render dari JavaScript -->
+      </div>
+    </section>
+
+    <!-- GALERI SISWA -->
+    <section style="margin-bottom: 50px;">
+      <div class="section-header">
+        <div class="section-title"><i class="fa-solid fa-user-graduate"></i> Galeri Siswa</div>
+        <button class="btn btn-primary" onclick="openSiswaModal()"><i class="fa-solid fa-plus"></i> Tambah Siswa</button>
+      </div>
+      <div class="grid-container" id="siswaContainer">
+        <!-- Siswa akan di-render dari JavaScript -->
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ==========================================
+       MODALS (FORM POPUP)
+       ========================================== -->
+
+  <!-- Modal Edit Jadwal -->
+  <div class="modal-overlay" id="modalJadwal">
+    <div class="modal">
+      <div class="modal-header">
+        <span>Edit Jadwal Pelajaran</span>
+        <button class="close-modal" onclick="closeModal('modalJadwal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p class="help-text" style="margin-bottom:15px;">Ketik jadwal per baris. Contoh: "07:00 - Upacara" lalu tekan Enter.</p>
+      
+      <div class="form-group"><label>Senin</label><textarea id="jadwalSenin"></textarea></div>
+      <div class="form-group"><label>Selasa</label><textarea id="jadwalSelasa"></textarea></div>
+      <div class="form-group"><label>Rabu</label><textarea id="jadwalRabu"></textarea></div>
+      <div class="form-group"><label>Kamis</label><textarea id="jadwalKamis"></textarea></div>
+      <div class="form-group"><label>Jumat</label><textarea id="jadwalJumat"></textarea></div>
+      
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="saveJadwal()">Simpan Jadwal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah Guru -->
+  <div class="modal-overlay" id="modalGuru">
+    <div class="modal">
+      <div class="modal-header">
+        <span>Tambah Data Guru</span>
+        <button class="close-modal" onclick="closeModal('modalGuru')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="form-group">
+        <label>Nama Guru (beserta gelar)</label>
+        <input type="text" id="guruNama" placeholder="Contoh: Drs. Budi Santoso">
+      </div>
+      <div class="form-group">
+        <label>Mata Pelajaran</label>
+        <input type="text" id="guruMapel" placeholder="Contoh: Fisika & Matematika">
+      </div>
+      <div class="form-group">
+        <label>Nomor WhatsApp (Awali dengan 62)</label>
+        <input type="number" id="guruWA" placeholder="Contoh: 628123456789">
+        <span class="help-text">Agar tombol WhatsApp berfungsi, hilangkan angka 0 di depan dan ganti 62.</span>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="saveGuru()">Simpan Guru</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah Siswa -->
+  <div class="modal-overlay" id="modalSiswa">
+    <div class="modal">
+      <div class="modal-header">
+        <span>Tambah Data Siswa</span>
+        <button class="close-modal" onclick="closeModal('modalSiswa')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="form-group">
+        <label>Nama Siswa</label>
+        <input type="text" id="siswaNama" placeholder="Contoh: Andi Pratama">
+      </div>
+      <div class="form-group">
+        <label>Nomor Absen</label>
+        <input type="text" id="siswaAbsen" placeholder="Contoh: 01">
+      </div>
+      <div class="form-group">
+        <label>Link (URL) Foto Siswa</label>
+        <input type="url" id="siswaFoto" placeholder="https://contoh.com/foto-andi.jpg">
+        <span class="help-text">Masukkan link gambar/foto. Anda bisa upload foto ke Imgur/Google Drive, lalu copy link gambarnya ke sini.</span>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="saveSiswa()">Simpan Siswa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       JAVASCRIPT LOGIC (LOCAL STORAGE)
+       ========================================== -->
+  <script>
+    // 1. STRUKTUR DATA AWAL (Default)
+    const defaultData = {
+      jadwal: {
+        Senin: "07:00 - Upacara Bendera\n08:00 - Matematika",
+        Selasa: "07:00 - Bahasa Indonesia\n09:00 - Fisika",
+        Rabu: "", Kamis: "", Jumat: ""
+      },
+      guru: [],
+      siswa: []
+    };
+
+    // Load Data dari Local Storage (Browser)
+    let classData = JSON.parse(localStorage.getItem('portalKelasData')) || defaultData;
+
+    // Fungsi Simpan ke Browser
+    function saveData() {
+      localStorage.setItem('portalKelasData', JSON.stringify(classData));
+      renderSemua();
+    }
+
+    // ==========================================
+    // RENDER FUNCTIONS (Menampilkan Data ke Layar)
+    // ==========================================
+    function renderSemua() {
+      renderJadwal();
+      renderGuru();
+      renderSiswa();
+    }
+
+    // Render Jadwal
+    function renderJadwal() {
+      const container = document.getElementById('jadwalContainer');
+      container.innerHTML = '';
+      const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+      
+      days.forEach(hari => {
+        const jadwalTeks = classData.jadwal[hari] || "";
+        const listItems = jadwalTeks.split('\n')
+                                    .filter(item => item.trim() !== "")
+                                    .map(item => `<li>${item}</li>`)
+                                    .join('');
+        
+        container.innerHTML += `
+          <div class="day-card">
+            <div class="day-title">${hari}</div>
+            <ul>${listItems || '<li><i style="color:#aaa;">Belum ada jadwal</i></li>'}</ul>
+          </div>
+        `;
+      });
+    }
+
+    // Render Guru
+    function renderGuru() {
+      const container = document.getElementById('guruContainer');
+      container.innerHTML = '';
+      
+      if (classData.guru.length === 0) {
+        container.innerHTML = `<div class="empty-state">Belum ada data Guru. Klik "Tambah Guru" untuk memulai.</div>`;
+        return;
+      }
+
+      classData.guru.forEach((g, index) => {
+        container.innerHTML += `
+          <div class="card">
+            <button class="btn btn-danger delete-btn" onclick="deleteGuru(${index})" title="Hapus Guru"><i class="fa-solid fa-trash"></i></button>
+            <i class="fa-solid fa-chalkboard-user teacher-icon"></i>
+            <div class="teacher-name">${g.nama}</div>
+            <div class="teacher-mapel">${g.mapel}</div>
+            <a href="https://wa.me/${g.wa}" target="_blank" class="btn-wa">
+              <i class="fa-brands fa-whatsapp"></i> Hubungi WA
+            </a>
+          </div>
+        `;
+      });
+    }
+
+    // Render Siswa
+    function renderSiswa() {
+      const container = document.getElementById('siswaContainer');
+      container.innerHTML = '';
+      
+      if (classData.siswa.length === 0) {
+        container.innerHTML = `<div class="empty-state">Belum ada data Siswa. Klik "Tambah Siswa" untuk memulai.</div>`;
+        return;
+      }
+
+      classData.siswa.forEach((s, index) => {
+        // Jika URL foto kosong, pakai gambar default
+        const fotoUrl = s.foto ? s.foto : 'https://dummyimage.com/400x400/e2e8f0/64748b&text=No+Photo';
+        
+        container.innerHTML += `
+          <div class="card">
+            <button class="btn btn-danger delete-btn" onclick="deleteSiswa(${index})" title="Hapus Siswa"><i class="fa-solid fa-trash"></i></button>
+            <img src="${fotoUrl}" alt="Foto ${s.nama}" class="student-img">
+            <div class="student-number">ABSEN #${s.absen}</div>
+            <div class="student-name">${s.nama}</div>
+          </div>
+        `;
+      });
+    }
+
+    // ==========================================
+    // FUNGSI MODAL (Buka, Tutup, Simpan Data)
+    // ==========================================
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    // --- Jadwal ---
+    function openJadwalModal() {
+      document.getElementById('jadwalSenin').value = classData.jadwal.Senin;
+      document.getElementById('jadwalSelasa').value = classData.jadwal.Selasa;
+      document.getElementById('jadwalRabu').value = classData.jadwal.Rabu;
+      document.getElementById('jadwalKamis').value = classData.jadwal.Kamis;
+      document.getElementById('jadwalJumat').value = classData.jadwal.Jumat;
+      openModal('modalJadwal');
+    }
+
+    function saveJadwal() {
+      classData.jadwal.Senin = document.getElementById('jadwalSenin').value;
+      classData.jadwal.Selasa = document.getElementById('jadwalSelasa').value;
+      classData.jadwal.Rabu = document.getElementById('jadwalRabu').value;
+      classData.jadwal.Kamis = document.getElementById('jadwalKamis').value;
+      classData.jadwal.Jumat = document.getElementById('jadwalJumat').value;
+      saveData();
+      closeModal('modalJadwal');
+    }
+
+    // --- Guru ---
+    function openGuruModal() {
+      document.getElementById('guruNama').value = '';
+      document.getElementById('guruMapel').value = '';
+      document.getElementById('guruWA').value = '';
+      openModal('modalGuru');
+    }
+
+    function saveGuru() {
+      const nama = document.getElementById('guruNama').value;
+      const mapel = document.getElementById('guruMapel').value;
+      const wa = document.getElementById('guruWA').value;
+      
+      if(!nama) return alert("Nama guru wajib diisi!");
+      
+      classData.guru.push({ nama, mapel, wa });
+      saveData();
+      closeModal('modalGuru');
+    }
+
+    function deleteGuru(index) {
+      if(confirm("Yakin ingin menghapus guru ini?")) {
+        classData.guru.splice(index, 1);
+        saveData();
+      }
+    }
+
+    // --- Siswa ---
+    function openSiswaModal() {
+      document.getElementById('siswaNama').value = '';
+      document.getElementById('siswaAbsen').value = '';
+      document.getElementById('siswaFoto').value = '';
+      openModal('modalSiswa');
+    }
+
+    function saveSiswa() {
+      const nama = document.getElementById('siswaNama').value;
+      const absen = document.getElementById('siswaAbsen').value;
+      const foto = document.getElementById('siswaFoto').value;
+      
+      if(!nama) return alert("Nama siswa wajib diisi!");
+      
+      classData.siswa.push({ nama, absen, foto });
+      saveData();
+      closeModal('modalSiswa');
+    }
+
+    function deleteSiswa(index) {
+      if(confirm("Yakin ingin menghapus siswa ini?")) {
+        classData.siswa.splice(index, 1);
+        saveData();
+      }
+    }
+
+    // Panggil render pertama kali saat web dibuka
+    renderSemua();
+  </script>
+</body>
+</html>
